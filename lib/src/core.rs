@@ -1,6 +1,6 @@
 use core::ops::Range;
 
-use alloc_crate::{rc::Rc, sync::Arc};
+use alloc_crate::{boxed::Box, rc::Rc, sync::Arc};
 
 use crate::result::{Expected, MatchError, MatchResult};
 
