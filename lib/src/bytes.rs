@@ -58,7 +58,7 @@
 //!     Some(0x8070605_04030201)
 //! );
 //! ```
-
+use alloc_crate::vec::Vec;
 use core::{
 	fmt::Write,
 	marker::PhantomData,

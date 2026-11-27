@@ -44,11 +44,11 @@ pub fn match_slice<'src, M: Mode, T: MatchAble + ?Sized, C>(
 #[doc(hidden)]
 #[rustfmt::skip]
 macro_rules! define_slice_matcher {
-	($(#for ($($bounds:tt)+))? $ty:ty, $matched:ty, 
+	($(#for ($($bounds:tt)+))? $ty:ty, $matched:ty,
 		|$matcher:ident, $slice:ident| ($logic:expr, $expected:expr)
 	) => {
 		impl $(<$($bounds)+>)? $crate::Matcher<$matched> for $ty {
-			type Capture<'src> = <$matched as $crate::MatchAble>::Slice<'src> 
+			type Capture<'src> = <$matched as $crate::MatchAble>::Slice<'src>
 				where $matched: 'src;
 			fn do_match<'src, M: $crate::Mode>(
 				&self, matched: &'src $matched, off: &mut usize,
@@ -56,8 +56,8 @@ macro_rules! define_slice_matcher {
 				let $matcher = self;
 				#[allow(unused)]
 				use $crate::MatchAble;
-				$crate::derive::match_slice::<M, _, _>(matched, off, self.len(), 
-					|$slice| $logic.then_some($slice), 
+				$crate::derive::match_slice::<M, _, _>(matched, off, self.len(),
+					|$slice| $logic.then_some($slice),
 					|| <_ as $crate::Matcher<$matched>>::expected(&self)
 				)
 			}
@@ -74,11 +74,11 @@ macro_rules! define_slice_matcher {
 #[macro_export]
 #[doc(hidden)]
 macro_rules! define_token_matcher {
-	($(#for ($($bounds:tt)+))? $ty:ty, $matched:ty, 
+	($(#for ($($bounds:tt)+))? $ty:ty, $matched:ty,
 		|$matcher:ident, $token:ident| ($logic:expr, $expected:expr)
 	) => {
 		impl $(<$($bounds)+>)? $crate::Matcher<$matched> for $ty {
-			type Capture<'src> = <$matched as $crate::MatchAble>::Slice<'src> 
+			type Capture<'src> = <$matched as $crate::MatchAble>::Slice<'src>
 				where $matched: 'src;
 			fn do_match<'src, M: $crate::Mode>(
 				&self, matched: &'src $matched, off: &mut usize,

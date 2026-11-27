@@ -64,7 +64,6 @@ use core::{
 	fmt::{self, Binary, Formatter, Write},
 	ops::{Range, RangeInclusive},
 };
-
 use lean_string::LeanString;
 
 use crate::{

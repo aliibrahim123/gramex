@@ -93,15 +93,14 @@
 //! assert_eq!(exprs, vec![1, 2]);
 //! ```
 
-use core::{
-	fmt::{self, Display, Formatter},
-	ops::Add,
-};
-
 use crate::{
 	MatchAble, Matcher, Mode,
 	core::{Check, Test},
 	result::{Expected, MatchError, MatchResult},
+};
+use core::{
+	fmt::{self, Display, Formatter},
+	ops::Add,
 };
 
 /// match with a [grammar expression](crate::gram_ref) at the current offset.

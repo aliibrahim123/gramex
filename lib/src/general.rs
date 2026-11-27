@@ -1,7 +1,7 @@
 //! general [`Matcher`]s that work with all [`MatchAble`]s.
 
+use alloc_crate::vec::Vec;
 use core::marker::PhantomData;
-
 use lean_string::LeanString;
 
 use crate::{
