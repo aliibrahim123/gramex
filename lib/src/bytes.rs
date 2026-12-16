@@ -94,7 +94,7 @@ impl MatchAble for [u8] {
 }
 
 define_token_matcher!(u8, [u8], |matcher, byte| (
-	(byte == *matcher).then_some(1),
+	(*byte == *matcher).then_some(1),
 	Expected::A(to_hex(&[*matcher]))
 ));
 define_slice_matcher!([u8], [u8], |matcher, slice| (
@@ -327,7 +327,7 @@ pub mod matchers {
 		derive::match_slice,
 		result::{Expected, MatchError, MatchResult},
 	};
-
+	#[cold]
 	fn expected_t_value(ty: &'static str) -> Expected {
 		let mut str = LeanString::new();
 		write!(str, "a {ty} value").unwrap();
@@ -352,6 +352,7 @@ pub mod matchers {
 				M::err(|| MatchError::mismatch(self.expected(), *off))
 			}
 		}
+		#[cold]
 		fn expected(&self) -> Expected {
 			let mut str = LeanString::new();
 			write!(str, "{}-byte alignment", self.align).unwrap();
@@ -371,6 +372,7 @@ pub mod matchers {
 		) -> MatchResult<&'src [u8], M> {
 			self.0.to_bytes().as_ref().do_match::<M>(matched, off)
 		}
+		#[cold]
 		fn expected(&self) -> Expected {
 			Expected::A(to_hex(self.0.to_bytes().as_ref()))
 		}
@@ -388,6 +390,7 @@ pub mod matchers {
 		) -> MatchResult<&'src [u8], M> {
 			self.0.to_bytes().as_ref().do_match::<M>(matched, off)
 		}
+		#[cold]
 		fn expected(&self) -> Expected {
 			Expected::A(to_hex(self.0.to_bytes().as_ref()))
 		}
@@ -408,6 +411,7 @@ pub mod matchers {
 				Some(T::from_bytes(bytes))
 			}, || self.expected())
 		}
+		#[cold]
 		fn expected(&self) -> Expected {
 			expected_t_value(type_name::<T>())
 		}
@@ -428,6 +432,7 @@ pub mod matchers {
 				Some(T::from_bytes(bytes))
 			}, || self.expected())
 		}
+		#[cold]
 		fn expected(&self) -> Expected {
 			expected_t_value(type_name::<T>())
 		}
@@ -449,6 +454,7 @@ pub mod matchers {
 				self.0(value.clone()).then_some(value)
 			}, || self.expected())
 		}
+		#[cold]
 		fn expected(&self) -> Expected {
 			expected_t_value(type_name::<T>())
 		}
@@ -470,6 +476,7 @@ pub mod matchers {
 				self.0(value.clone()).then_some(value)
 			}, || self.expected())
 		}
+		#[cold]
 		fn expected(&self) -> Expected {
 			expected_t_value(type_name::<T>())
 		}

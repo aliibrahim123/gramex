@@ -2,7 +2,7 @@
 name = "gramex"
 description = "common language for advanced parsers"
 edition = "2024"
-version = "0.2.10"
+version = "0.2.11"
 readme = "../readme.md"
 license = "MIT"
 repository = "https://github.com/aliibrahim123/gramex"
@@ -28,5 +28,5 @@ bits = []
 
 
 [dependencies]
-gramex-macro = { version = "0.2.1", path = "../macro", optional = true }
+gramex-macro = { version = "0.2.11", path = "../macro", optional = true }
 lean_string = "0.7.0"

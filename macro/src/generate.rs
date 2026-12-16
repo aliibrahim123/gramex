@@ -202,7 +202,7 @@ fn gen_error(
 	if ctx.mode.error && ctx.matched_type.is_some() {
 		chunk!(stream, break #{ctx.label} #{ctx.mode}::err(|| #do { err(stream) }));
 	} else if ctx.mode.error {
-		chunk!(stream, break #{ctx.label} #{ctx.mode}::err(|| 
+		chunk!(stream, break #{ctx.label} #{ctx.mode}::err(||
 			__::MatchError::mismatch(__::Expected::SomeThing, *__off)
 		); );
 	} else {
@@ -770,6 +770,7 @@ fn gen_matcher_impl(
 				#do { gen_root_cap(stream, cap, Mode::param(), Some(&matched_type.clone())) }
 				__res
 			}
+			# #[cold]
 			fn expected(&self) -> __::Expected {
 				#do { prologue(stream, false) }
 				#do { gen_matcher_impl_expected(stream, &cap.expr, matched_type) }
@@ -1036,6 +1037,7 @@ pub fn gen_enum_matcher(mut stream: &mut TokenStream, matcher: &EnumMatcher) {
 					#do { gen_variant_do_match(stream, matcher, var, ) }
 				}
 
+				# #[cold]
 				fn expected(&self) -> ::gramex::result::Expected {
 					#if let Some(expected) = expected #{
 						#expected(#{var.name.to_string()})

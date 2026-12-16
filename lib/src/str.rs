@@ -26,7 +26,7 @@
 //!
 //! in addition, `&str`, [`Box<str>`], [`Rc<str>`](alloc_crate::rc::Rc) and [`Arc<str>`](alloc_crate::sync::Arc), which are common to all [`MatchAble`]s, are supported.
 //!
-//! these [`Matcher`]s capture the [`str`] slice they match.
+//! these [`Matcher`]s capture the [`str`] slice / [`char`] they match.
 //!
 //! ```
 //! assert_eq!(parse("abc", "abc"), Ok("abc"));
@@ -108,12 +108,14 @@ impl Matcher<str> for str {
 			M::err(|| MatchError::expected(self.expected(), is_incomplete, *off))
 		}
 	}
+	#[cold]
 	fn expected(&self) -> Expected {
 		Expected::A(wrap_with_quotes(self))
 	}
 }
 
 /// wrap `a` in double quotes: `a` -> `"a"`
+#[cold]
 fn wrap_with_quotes(a: impl Display) -> LeanString {
 	let mut str = LeanString::new();
 	write!(str, "\"{a}\"").unwrap();
@@ -121,7 +123,7 @@ fn wrap_with_quotes(a: impl Display) -> LeanString {
 }
 
 define_token_matcher!(char, str, |matcher, char| (
-	(char == *matcher).then_some(matcher.len_utf8()),
+	(*char == *matcher).then_some(matcher.len_utf8()),
 	Expected::A(wrap_with_quotes(matcher))
 ));
 
@@ -144,7 +146,7 @@ macro_rules! define_char_patterns {
 			#[doc = concat!(
 				"matches ", $kind, ".\n\n",
 				"`", stringify!($name), "` is a [`Matcher`] that matches a character satisfying ",
-				$satisfy, ", and captures it as a `str` slice.\n\n",
+				$satisfy, ", and captures it as a char.\n\n",
 				$("this is unicode-aware; for the ascii-only version, see [`", $ascii_equiv, "`].\n\n",)?
 				$("this is ascii-only; for the unicode-aware version, see [`", $unicode_equiv, "`].\n\n",)?
 				"# example\n\n```\n",
@@ -319,14 +321,15 @@ pub mod matchers {
 	/// the [`digit`](crate::str::digit) [`Matcher`].
 	pub struct Digit(pub(crate) u8);
 	impl Matcher<str> for Digit {
-		type Capture<'src> = &'src str;
+		type Capture<'src> = char;
 		fn do_match<'src, M: Mode>(
 			&self, matched: &'src str, off: &mut usize,
-		) -> MatchResult<&'src str, M> {
+		) -> MatchResult<char, M> {
 			let matcher =
-				|char: char| char.is_digit(self.0 as u32).then_some(char.len_utf8());
+				|char: &char| char.is_digit(self.0 as u32).then_some(char.len_utf8());
 			match_token::<M, _>(matched, off, matcher, || self.expected())
 		}
+		#[cold]
 		fn expected(&self) -> Expected {
 			let mut buf = LeanString::new();
 			write!(buf, "a base-{} digit", self.0).unwrap();

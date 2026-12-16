@@ -548,6 +548,7 @@ macro_rules! into_bits_matchers {
 			) -> MatchResult<$matchable, M> {
 				Bits::from(*self).do_match::<M>(matched, off)
 			}
+			#[cold]
 			fn expected(&self) -> Expected {
 				Expected::A(to_bin(Bits::from(*self).value, size_of::<$ty>() as u8 * 8))
 			}
@@ -592,7 +593,7 @@ macro_rules! impl_matching {
 			Expected::A(to_bin(matcher.value, matcher.len))
 		));
 		define_token_matcher!(bool, $ty, |matcher, bit| (
-			(bit == *matcher).then_some(1),
+			(*bit == *matcher).then_some(1),
 			Expected::A(to_bin(*matcher as u64, 1))
 		));
 		into_bits_matchers!($ty, [
@@ -616,6 +617,7 @@ macro_rules! impl_matching {
 					|| <_ as Matcher<$ty>>::expected(&self)
 				)
 			}
+			#[cold]
 			fn expected(&self) -> Expected {
 				let mut str = LeanString::new();
 				write!(str, "a {}-bit value", self.len).unwrap();

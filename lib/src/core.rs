@@ -424,11 +424,10 @@ macro_rules! decl_mode {
 				$($cap_false fn ok<T>(_cap: impl FnOnce() -> T) -> MatchResult<T, Self> {
 					Ok(())
 				})?
-				#[inline]
-				$($err_true fn err<T>(err: impl FnOnce() -> MatchError) -> Result<T, Self::Error> {
+				$(#[cold] $err_true fn err<T>(err: impl FnOnce() -> MatchError) -> Result<T, Self::Error> {
 					Err(err())
 				})?
-				$($err_false fn err<T>(_err: impl FnOnce() -> MatchError) -> Result<T, Self::Error> {
+				$(#[inline] $err_false fn err<T>(_err: impl FnOnce() -> MatchError) -> Result<T, Self::Error> {
 					Err(())
 				})?
 

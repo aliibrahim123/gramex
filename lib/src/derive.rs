@@ -8,15 +8,15 @@ use crate::{
 /// a generalization of `do_match` for matching by token
 #[doc(hidden)]
 pub fn match_token<'src, M: Mode, T: MatchAble + ?Sized>(
-	value: &'src T, off: &mut usize, pred: impl FnOnce(T::Token<'src>) -> Option<usize>,
+	value: &'src T, off: &mut usize, pred: impl FnOnce(&T::Token<'src>) -> Option<usize>,
 	expected: impl FnOnce() -> Expected,
-) -> MatchResult<T::Slice<'src>, M> {
+) -> MatchResult<T::Token<'src>, M> {
 	let Some(token) = value.get_token(*off) else {
 		return M::err(|| MatchError::incomplete(expected(), *off));
 	};
-	if let Some(len) = pred(token) {
+	if let Some(len) = pred(&token) {
 		*off += len;
-		Ok(M::wrap_success(value.slice(*off - len..*off).unwrap()))
+		Ok(M::wrap_success(token))
 	} else {
 		M::err(|| MatchError::mismatch(expected(), *off))
 	}
@@ -61,6 +61,7 @@ macro_rules! define_slice_matcher {
 					|| <_ as $crate::Matcher<$matched>>::expected(&self)
 				)
 			}
+			#[cold]
 			fn expected(&self) -> $crate::result::Expected {
 				let $matcher = self;
 				$expected
@@ -78,7 +79,7 @@ macro_rules! define_token_matcher {
 		|$matcher:ident, $token:ident| ($logic:expr, $expected:expr)
 	) => {
 		impl $(<$($bounds)+>)? $crate::Matcher<$matched> for $ty {
-			type Capture<'src> = <$matched as $crate::MatchAble>::Slice<'src>
+			type Capture<'src> = <$matched as $crate::MatchAble>::Token<'src>
 				where $matched: 'src;
 			fn do_match<'src, M: $crate::Mode>(
 				&self, matched: &'src $matched, off: &mut usize,
@@ -89,6 +90,7 @@ macro_rules! define_token_matcher {
 					matched, off, |$token| $logic, expected
 				)
 			}
+			#[cold]
 			fn expected(&self) -> $crate::result::Expected {
 				let $matcher = self;
 				$expected
@@ -111,6 +113,7 @@ macro_rules! define_ref_matcher {
 				::core::convert::AsRef::<$matched>::as_ref(self)
 					.do_match::<M>(matched, off)
 			}
+			#[cold]
 			fn expected(&self) -> $crate::result::Expected {
 				<_ as $crate::Matcher<$matched>>::expected(
 					::core::convert::AsRef::<$matched>::as_ref(self)
