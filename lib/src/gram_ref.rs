@@ -425,6 +425,6 @@
 //! struct B<'src>(&'src str);
 //! ```
 use crate::*;
-use core::ops::RangeInclusive;
+use ::core::ops::RangeInclusive;
 #[cfg(feature = "macros")]
 use gramex_macro::*;
