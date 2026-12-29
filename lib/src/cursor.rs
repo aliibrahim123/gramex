@@ -481,6 +481,29 @@ pub trait Cursor<'src> {
 		matcher.test(self.input(), &mut self.off())
 	}
 
+	/// match with a [`Matcher`] at the `n`th token ahead of the current one, without advancing.
+	///
+	/// `test` uses [`Test`] [`Mode`] and returns `false` on failure.
+	///
+	/// # example
+	/// ```
+	/// let mut cur = SimpleCursor::new("abc");
+	/// let off = cur.off();
+	/// assert!(cur.test_next('b', 1));
+	/// assert_eq!(cur.off(), off);
+	/// assert!(!cur.test_next("b", 2));
+	/// assert_eq!(cur.off(), off);
+	/// ```
+	#[inline]
+	fn test_next(&self, matcher: impl Matcher<Self::MatchAble>, n: usize) -> bool {
+		let input = self.input();
+		let mut off = self.off();
+		if input.skip_n::<Test>(&mut off, n).is_err() {
+			return false;
+		}
+		matcher.test(input, &mut off)
+	}
+
 	/// capture the next token and advance past it.
 	///
 	/// # example
